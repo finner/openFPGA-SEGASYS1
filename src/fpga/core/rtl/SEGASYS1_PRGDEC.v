@@ -32,16 +32,15 @@ SEGASYS1_DECT1 t1(clk,mrom_m1,mrom_ad, od0, rad,rdt, ROMCL,ROMAD,ROMDT,ROMEN);
 SEGASYS1_DECT2 t2(clk,mrom_m1,mrom_ad, od1, dum,rdt, ROMCL,ROMAD,ROMDT,ROMEN);
 
 // Type Detect and switch
+// Only scan the decrypt-table window ($58400+). Counting all addresses
+// >= DECTBLADRS wrongly resets the "128 zeros ⇒ passthrough" latch when
+// opcode ROMs are later downloaded at $60000 (wbmlb / Block Gal style).
 reg [15:0] cnt0,cnt2;
 always @(posedge ROMCL) begin
 	if (ROMEN) begin
-		if (ROMAD>=`DECTBLADRS) begin
+		if ((ROMAD >= `DECTBLADRS) && (ROMAD < (`DECTBLADRS + 25'h100))) begin
 			cnt2 <= (ROMDT>=8'd24) ? 16'd0 : (cnt2+1'd1);
 			cnt0 <= (ROMDT!=8'd0 ) ? 16'd0 : (cnt0+1'd1);
-		end
-		else begin
-			cnt2 <= 0;
-			cnt0 <= 0;
 		end
 	end
 end

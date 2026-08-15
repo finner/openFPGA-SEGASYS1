@@ -20,6 +20,7 @@
                 "extensions": [
                     "rom"
                 ],
+                "size_maximum": "0x100000",
                 "address": "0x00000000"
             },
             {

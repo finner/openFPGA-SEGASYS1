@@ -4,6 +4,7 @@
 //
 module sprite_rom_sram (
 	input  wire        clk,
+	input  wire        has_opcode_roms,
 
 	// ROM download
 	input  wire [24:0] ROMAD,
@@ -23,6 +24,8 @@ module sprite_rom_sram (
 	output wire        sram_lb_n
 );
 
+// Always download the sprite window. On opcode-split sets the last bank is
+// opcodes (also captured into ops BRAM); blank that region on read.
 wire spr_dl = ROMEN & (ROMAD[18:17] == 2'b01);
 
 // Byte offset within $20000-$3FFFF → word address + lane
@@ -57,10 +60,15 @@ assign sram_dq = wr_act
 	? (wr_odd ? {wr_data, 8'hzz} : {8'hzz, wr_data})
 	: 16'hzzzz;
 
-// Same 1-cycle registered read latency as on-chip DLROM.
+	// Same 1-cycle registered read latency as on-chip DLROM.
+	// Blank missing last bank on opcode-split sets.
 always @(posedge clk) begin
-	if (!wr_act)
-		spr_data <= rd_odd ? sram_dq[15:8] : sram_dq[7:0];
+	if (!wr_act) begin
+		if (has_opcode_roms && (spr_addr[16:0] >= 17'h18000))
+			spr_data <= 8'hFF;
+		else
+			spr_data <= rd_odd ? sram_dq[15:8] : sram_dq[7:0];
+	end
 end
 
 endmodule

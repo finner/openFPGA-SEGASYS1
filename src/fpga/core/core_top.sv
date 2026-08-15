@@ -258,19 +258,7 @@ assign port_tran_sck_dir = 1'b0;    // clock direction can change
 assign port_tran_sd = 1'bz;
 assign port_tran_sd_dir = 1'b0;     // SD is input and not used
 
-// tie off the rest of the pins we are not using
-assign cram0_a = 'h0;
-assign cram0_dq = {16{1'bZ}};
-assign cram0_clk = 0;
-assign cram0_adv_n = 1;
-assign cram0_cre = 0;
-assign cram0_ce0_n = 1;
-assign cram0_ce1_n = 1;
-assign cram0_oe_n = 1;
-assign cram0_we_n = 1;
-assign cram0_ub_n = 1;
-assign cram0_lb_n = 1;
-
+// cram0: banked opcodes (ops_bank_psram). cram1 unused.
 assign cram1_a = 'h0;
 assign cram1_dq = {16{1'bZ}};
 assign cram1_clk = 0;
@@ -602,7 +590,8 @@ wire m_rleft  = joy2[2] | joy[5];
 wire m_rright = joy2[3] | joy[4];
 wire m_trig   = joy[4];
 
-wire iRST = ~reset_n | ioctl_download | manual_reset;
+wire ops_psram_busy;
+wire iRST = ~reset_n | ioctl_download | manual_reset | ops_psram_busy;
 
 wire [7:0] spin;
 wire vs;
@@ -720,11 +709,16 @@ HVGEN hvgen (
 // Only pass ROM downloads into game BRAM — not SYSMODE @ 0x3FF000.
 wire rom_download_wr = ioctl_wr & ~ioctl_addr[21];
 
-// Full 128KB sprite character ROM in on-board SRAM ($20000-$3FFFF).
+// Full 128KB sprites in SRAM; banked opcodes in PSRAM; low ops in BRAM.
 wire [17:0] sprchad;
 wire  [7:0] sprchdt;
+wire        has_opcode_roms;
+wire  [7:0] ops_bank_dout;
+wire        ops_bank_ready;
+wire [15:0] ops_bank_addr;
+wire        ops_bank_req;
 
-sprite_rom_sram sprite_rom (
+shared_sram_rom shared_rom (
 	.clk(clk_sys),
 	.ROMAD(ioctl_addr),
 	.ROMDT(ioctl_dout),
@@ -737,6 +731,30 @@ sprite_rom_sram sprite_rom (
 	.sram_we_n(sram_we_n),
 	.sram_ub_n(sram_ub_n),
 	.sram_lb_n(sram_lb_n)
+);
+
+ops_bank_psram #(.CLOCK_SPEED(48.0)) ops_psram (
+	.clk(clk_sys),
+	.ROMAD(ioctl_addr),
+	.ROMDT(ioctl_dout),
+	.ROMEN(rom_download_wr),
+	.cpu_addr(ops_bank_addr),
+	.req(ops_bank_req),
+	.data(ops_bank_dout),
+	.ready(ops_bank_ready),
+	.download_busy(ops_psram_busy),
+	.cram_a(cram0_a),
+	.cram_dq(cram0_dq),
+	.cram_wait(cram0_wait),
+	.cram_clk(cram0_clk),
+	.cram_adv_n(cram0_adv_n),
+	.cram_cre(cram0_cre),
+	.cram_ce0_n(cram0_ce0_n),
+	.cram_ce1_n(cram0_ce1_n),
+	.cram_oe_n(cram0_oe_n),
+	.cram_we_n(cram0_we_n),
+	.cram_ub_n(cram0_ub_n),
+	.cram_lb_n(cram0_lb_n)
 );
 
 SEGASYSTEM1 GameCore (
@@ -752,6 +770,7 @@ SEGASYSTEM1 GameCore (
 	.system2(SYSMODE[0]),
 	.rowscroll(SYSMODE[6]),
 	.quirks(quirks),
+	.opcode_split(SYSMODE[7]),
 	.mux_clock(mux_clock),
 
 	.PH(HPOS),
@@ -766,6 +785,11 @@ SEGASYSTEM1 GameCore (
 	.ROMEN(rom_download_wr),
 	.sprchdt_ext(sprchdt),
 	.sprchad(sprchad),
+	.ops_bank_dout(ops_bank_dout),
+	.ops_bank_ready(ops_bank_ready),
+	.ops_bank_addr(ops_bank_addr),
+	.ops_bank_req(ops_bank_req),
+	.has_opcode_roms(has_opcode_roms),
 
 	.PAUSE_N(~pause_cpu),
 	.HSAD(16'h0),

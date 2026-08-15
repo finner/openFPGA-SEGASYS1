@@ -63,10 +63,8 @@ wire  [7:0]		rom_dt;		// ROM
 wire  [7:0]		ram_do;		// RAM
 wire  [7:0]		comlatch;	// Sound Command Latch
 
-// Full 32KB sound ROM ($0000-$7FFF). System 2 needs this for code + SNDCTL
-// (vram_bank via SNDCTL[2:1]). Fits Pocket with sprites still on-chip 32KB.
-wire scpu_dl = ROMEN & `EN_SCPU;
-DLROM #(15,8) subir( clk40M, cpu_ad[14:0], rom_dt, ROMCL,ROMAD,ROMDT, scpu_dl );
+// Full 32KB sound CPU ROM (BGM lives above 8KB on WBML / System 2).
+DLROM #(15,8) subir( clk40M, cpu_ad[14:0], rom_dt, ROMCL,ROMAD,ROMDT, ROMEN & `EN_SCPU );
 SRAM_2048 wram( clk40M, cpu_ad[10:0], ram_do, cpu_wr_ram, cpu_do );
 
 dataselector3 scpudisel(

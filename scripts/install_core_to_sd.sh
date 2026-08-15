@@ -29,8 +29,21 @@ fi
 DEST="$SD/Cores/finn2k1.SEGASYS1"
 mkdir -p "$DEST"
 rm -rf "$SD/Settings/finn2k1.SEGASYS1"
-cp -f "$SRC/bitstream.rbf_r" "$SRC/video.json" "$SRC/interact.json" "$SRC/core.json" "$DEST/"
+cp -f "$SRC/bitstream.rbf_r" "$SRC/video.json" "$SRC/interact.json" "$SRC/core.json" "$SRC/data.json" "$DEST/"
+
+# Keep Assets/Presets in sync (roms + game JSON + DIP Interact)
+mkdir -p "$SD/Assets/segasys1/finn2k1.SEGASYS1"
+rsync -a --exclude='._*' \
+  "$ROOT/dist/Assets/segasys1/finn2k1.SEGASYS1/" \
+  "$SD/Assets/segasys1/finn2k1.SEGASYS1/"
+mkdir -p "$SD/Presets/finn2k1.SEGASYS1"
+rsync -a --exclude='._*' \
+  "$ROOT/dist/Presets/finn2k1.SEGASYS1/" \
+  "$SD/Presets/finn2k1.SEGASYS1/"
+
 echo "Installed to $DEST"
+echo "Synced Assets + Presets"
 echo "Removed $SD/Settings/finn2k1.SEGASYS1 (if present)"
 echo "Core version should read: $(python3 -c "import json;print(json.load(open('$SRC/core.json'))['core']['metadata']['version'])")"
-ls -la "$DEST/bitstream.rbf_r" "$DEST/video.json" "$DEST/core.json"
+ls -la "$DEST/bitstream.rbf_r" "$DEST/core.json"
+ls -la "$SD/Assets/segasys1/finn2k1.SEGASYS1/wbmlb.rom" 2>/dev/null || true

@@ -18,6 +18,7 @@ module SEGASYSTEM1
 	input   system2,
 	input   rowscroll,
 	input   [7:0]  quirks,
+	input   opcode_split,
 
 	output  mux_clock,
 
@@ -35,6 +36,13 @@ module SEGASYSTEM1
 
 	input   [7:0]	sprchdt_ext,
 	output [17:0]	sprchad,
+
+	input   [7:0]	ops_bank_dout,
+	input			ops_bank_ready,
+	output [15:0]	ops_bank_addr,
+	output			ops_bank_req,
+
+	output			has_opcode_roms,
 
 	input 			PAUSE_N,
 	input  [15:0]	HSAD,
@@ -77,13 +85,21 @@ SEGASYS1_MAIN Main (
 	.DSW0(DSW0),.DSW1(DSW1),
 	.system2(system2),
 	.quirks(quirks),
+	.opcode_split(opcode_split),
 	.CPUAD(CPUAD),.CPUDO(CPUDO),.CPUWR(CPUWR),
 	.VBLK(VBLK),.VIDCS(VIDCS),.VIDDO(VIDDO),
 	.SNDRQ(SNDRQ),.SNDNO(SNDNO),
 	.VIDMD(VIDMD),.SNDCTL(SNDCTL),
 	
 	.ROMCL(ROMCL),.ROMAD(ROMAD),.ROMDT(ROMDT),.ROMEN(ROMEN),
-	
+
+	.ops_bank_dout(ops_bank_dout),
+	.ops_bank_ready(ops_bank_ready),
+	.ops_bank_addr(ops_bank_addr),
+	.ops_bank_req(ops_bank_req),
+
+	.has_opcode_roms_out(has_opcode_roms),
+
 	.PAUSE_N(PAUSE_N),
 	.HSAD(HSAD),.HSDO(HSDO_MAIN),.HSDI(HSDI),.HSWE(HSWE_MAIN & HSWE)
 );
