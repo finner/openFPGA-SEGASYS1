@@ -67,7 +67,10 @@ This runs Quartus inside `didiermalenfant/quartus:22.1-apple-silicon` and writes
 
 1. Copy the contents of `dist/` to the root of the Pocket SD card (merge folders),
    or run `./scripts/install_core_to_sd.sh` when the SD is mounted.
-2. Build ROMs (examples):
+2. Or install from a [GitHub Release](https://github.com/finner/openFPGA-SEGASYS1/releases)
+   zip (`finn2k1.SEGASYS1_<version>_<date>.zip`) — extract so `Cores/`, `Platforms/`,
+   `Assets/`, and `Presets/` merge into the SD root.
+3. Build ROMs (examples):
 
 ```bash
 ./tools/mra -z roms -O dist/Assets/segasys1/finn2k1.SEGASYS1 \
@@ -83,7 +86,21 @@ This runs Quartus inside `didiermalenfant/quartus:22.1-apple-silicon` and writes
 # also write matching .sys bytes from each MRA rom index=1 (or use the JSON presets)
 ```
 
-3. Launch **SEGASYS1** from openFPGA and choose a JSON preset (Flicky, Choplifter, WBML, …).
+4. Launch **SEGASYS1** from openFPGA and choose a JSON preset (Flicky, Choplifter, WBML, …).
+
+### Packaging a library release zip
+
+```bash
+./scripts/build.sh          # refresh bitstream if needed
+./scripts/package_release.sh
+# creates release/finn2k1.SEGASYS1_<version>_<date>.zip (no ROMs)
+gh release create v0.40 release/finn2k1.SEGASYS1_0.40_2026-08-15.zip \
+  --title "v0.40" --notes "..."
+```
+
+For openFPGA Library / pupdate discovery, add the GitHub repo to
+[openfpga-cores-inventory/analogue-pocket](https://github.com/openfpga-cores-inventory/analogue-pocket)
+`_data/repos.yml` (username `finner`, repository `openFPGA-SEGASYS1`).
 
 ## Controls
 
