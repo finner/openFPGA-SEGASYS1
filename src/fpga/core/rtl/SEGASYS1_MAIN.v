@@ -85,8 +85,12 @@ always @(posedge CLK40M) begin
 		saw_ops_f3 <= (ROMDT == 8'hF3);
 	if (ROMEN && (ROMAD == 25'h60001) && saw_ops_f3 && (ROMDT == 8'h31))
 		has_opcode_roms <= 1'b1;
-	if (opcode_split)
-		has_opcode_roms <= 1'b1;
+	// Do NOT force has_opcode_roms from SYSMODE[7]/opcode_split`).
+	// Bit 7 is also "swap trig1/trig2" on System 1 sets (Wonder Boy 0x84,
+	// Bull Fight 0x80, Mister Viking 0x86, …). Forcing opcode BRAM/PSRAM
+	// on those titles made M1 fetches read empty ops → black screen after
+	// the wbmlb PSRAM work. Opcode-split sets (wbmlb) are detected via
+	// F3 31 at $60000 above.
 	if (ROMEN & `EN_KEY)
 		has_mc8123_key <= has_mc8123_key | ~(!ROMDT);
 end

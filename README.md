@@ -42,7 +42,7 @@ are gitignored — build them locally with [mra-tools-c](https://github.com/sebd
 |------|---------|--------|
 | Choplifter / UFO Senshi | `0x41` | System 2 + rowscroll |
 | WBML JP / English VC / Wonder Boy Sys2 / DakkoChan | `0x01` | System 2, no rowscroll |
-| WBML English bootleg (`wbmlb`) | `0x81` | System 2 + opcode-split (bit7) |
+| WBML English bootleg (`wbmlb`) | `0x01` | System 2; opcode-split auto-detected via `F3 31` @ `$60000` |
 | Toki no Senshi | `0x13` | System 2 + vertical + CW |
 
 ## Requirements
@@ -127,7 +127,7 @@ Each game JSON preset programs SYSMODE/quirks/DSW from the MiSTer MRA. You can o
 | 4 | CW (vs CCW) for vertical scaler |
 | 5 | Spinner (Block Gal) |
 | 6 | System 2 rowscroll (Choplifter; **not** WBML) |
-| 7 | Swap trig1/trig2; also marks opcode-split sets (`wbmlb`) |
+| 7 | Swap trig1/trig2 only (e.g. Wonder Boy `0x84`). Opcode-split sets (`wbmlb`) are auto-detected from ROM @ `$60000`, not via this bit. |
 
 Byte 1 of the `.sys` slot is the blackwine **quirks** value (Noboranka, DakkoChan, etc.).
 
